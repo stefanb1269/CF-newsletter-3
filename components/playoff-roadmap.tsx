@@ -89,8 +89,7 @@ function BracketSlot({team}:{team?:SimTeam}) {
 
 export function PlayoffRoadmap({embedded=false}:{embedded?:boolean}) {
   const [focusTeam,setFocusTeam] = useState("Team PatSmear");
-  const [selectedWeek,setSelectedWeek] = useState<WeekNumber>(13);
-  const [view,setView] = useState<View>("bracket");
+  const [view,setView] = useState<View>("standings");
   const [winners,setWinners] = useState(initialWinners);
   const [median,setMedian] = useState(initialMedian);
   const table = useMemo(() => simulate(winners,median),[winners,median]);
@@ -100,6 +99,13 @@ export function PlayoffRoadmap({embedded=false}:{embedded?:boolean}) {
   const field = table.slice(0,8);
   const hunt = table.slice(8);
   const focusedGames = ([13,14] as WeekNumber[]).map((week) => gameFor(focusTeam,week));
+  const medianWins = (week:WeekNumber) => teams.filter((team) => median[`${week}-${team.name}`]).length;
+  const toggleMedian = (week:WeekNumber,teamName:string) => setMedian((current) => {
+    const key = `${week}-${teamName}`;
+    if (current[key]) return {...current,[key]:false};
+    const selected = teams.filter((team) => current[`${week}-${team.name}`]).length;
+    return selected >= 6 ? current : {...current,[key]:true};
+  });
   const reset = () => { setWinners(initialWinners); setMedian(initialMedian); };
 
   return <div className={embedded ? "predictor-page is-embedded" : "predictor-page"}>
@@ -110,27 +116,35 @@ export function PlayoffRoadmap({embedded=false}:{embedded?:boolean}) {
 
     <section className="predictor-toolbar" aria-label="Playoff simulator controls">
       <label><span>Follow your team</span><select value={focusTeam} onChange={(event) => setFocusTeam(event.target.value)}>{teams.map((team) => <option key={team.name} value={team.name}>{team.manager} · {team.name}</option>)}</select></label>
-      <div className="predictor-week-tabs" aria-label="Schedule week">{([13,14] as WeekNumber[]).map((week) => <button type="button" key={week} aria-pressed={selectedWeek===week} onClick={() => setSelectedWeek(week)}>Week {week}</button>)}</div>
       <div className="predictor-view-tabs" aria-label="Playoff view"><button type="button" aria-pressed={view==="bracket"} onClick={() => setView("bracket")}>Bracket</button><button type="button" aria-pressed={view==="standings"} onClick={() => setView("standings")}>Standings</button></div>
       <div className="predictor-actions"><button type="button" onClick={reset}>Load chalk</button><button type="button" onClick={reset}>Reset</button></div>
     </section>
 
     <section className="predictor-workspace">
-      <div className="predictor-schedule">
-        <header><div><span>Pick your winners</span><h2>Week {selectedWeek}</h2></div><b>{matchups.filter((game) => game.week===selectedWeek).length} games</b></header>
-        <p className="predictor-instruction">Tap a team to award the head-to-head win. Tap its median pill to switch between above and below the weekly median.</p>
-        <div className="predictor-game-list">{matchups.filter((game) => game.week===selectedWeek).map((game) => {
-          const away = teams.find((team) => team.name===game.away)!;
-          const home = teams.find((team) => team.name===game.home)!;
-          return <article className={(away.name===focusTeam||home.name===focusTeam)?"is-focus-game":""} key={game.id}>
-            {[away,home].map((team,index) => <div className="predictor-team-pick" key={team.name}>
-              <button type="button" className="predictor-winner-pick" aria-pressed={winners[game.id]===team.name} onClick={() => setWinners((current) => ({...current,[game.id]:team.name}))}>
-                <TeamBadge team={team}/><span><strong>{team.name}</strong><small>{team.wins}–{team.losses} · {team.manager}</small></span><b>{winners[game.id]===team.name?"WIN":"PICK"}</b>
-              </button>
-              <button type="button" className="median-pill" aria-pressed={median[`${selectedWeek}-${team.name}`]} onClick={() => setMedian((current) => ({...current,[`${selectedWeek}-${team.name}`]:!current[`${selectedWeek}-${team.name}`]}))}>{median[`${selectedWeek}-${team.name}`]?"Median W":"Median L"}</button>
-              {index===0 && <em>VS</em>}
-            </div>)}
-          </article>;
+      <div className="predictor-schedules">
+        <p className="predictor-instruction">Pick every head-to-head winner and up to six median winners in each week. Both weeks update the playoff picture instantly.</p>
+        <div className="predictor-week-columns">{([13,14] as WeekNumber[]).map((week) => {
+          const selectedMedians = medianWins(week);
+          return <section className="predictor-schedule" key={week}>
+            <header><div><span>Pick your winners</span><h2>Week {week}</h2></div><b>{selectedMedians}/6 median W</b></header>
+            <div className="predictor-game-list">{matchups.filter((game) => game.week===week).map((game) => {
+              const away = teams.find((team) => team.name===game.away)!;
+              const home = teams.find((team) => team.name===game.home)!;
+              return <article className={(away.name===focusTeam||home.name===focusTeam)?"is-focus-game":""} key={game.id}>
+                {[away,home].map((team,index) => {
+                  const hasMedianWin = median[`${week}-${team.name}`];
+                  const medianAtCapacity = !hasMedianWin && selectedMedians >= 6;
+                  return <div className="predictor-team-pick" key={team.name}>
+                    <button type="button" className="predictor-winner-pick" aria-pressed={winners[game.id]===team.name} onClick={() => setWinners((current) => ({...current,[game.id]:team.name}))}>
+                      <TeamBadge team={team}/><span><strong>{team.name}</strong><small>{team.wins}–{team.losses} · {team.manager}</small></span><b>{winners[game.id]===team.name?"WIN":"PICK"}</b>
+                    </button>
+                    <button type="button" className="median-pill" aria-pressed={hasMedianWin} disabled={medianAtCapacity} title={medianAtCapacity?"Six median winners already selected. Remove one before adding another.":undefined} onClick={() => toggleMedian(week,team.name)}>{hasMedianWin?"Median W":"Median L"}</button>
+                    {index===0 && <em>VS</em>}
+                  </div>;
+                })}
+              </article>;
+            })}</div>
+          </section>;
         })}</div>
       </div>
 
@@ -142,7 +156,7 @@ export function PlayoffRoadmap({embedded=false}:{embedded?:boolean}) {
           <div className="bracket-column bracket-final-column"><h3>Championship</h3><article><BracketSlot/><BracketSlot/></article><div className="trophy-lockup"><b>VI</b><span>Chestnut Farms<br/>Championship</span></div></div>
           <div className="bracket-column"><h3>Quarterfinals</h3><article><BracketSlot team={field[1]}/><BracketSlot team={field[6]}/></article><article><BracketSlot team={field[2]}/><BracketSlot team={field[5]}/></article></div>
         </div> : <div className="predictor-standings"><div className="standings-head"><span>Seed</span><span>Club</span><span>Projected</span><span>PF</span></div>{table.map((team) => <button type="button" key={team.name} className={`${team.seed===8?"is-cutline":""} ${team.name===focusTeam?"is-selected":""}`} onClick={() => setFocusTeam(team.name)}><b>{team.seed}</b><TeamBadge team={team}/><span><strong>{team.name}</strong><small>{team.manager}</small></span><em>{team.finalWins}–{team.finalLosses}</em><i>{team.points.toFixed(2)}</i></button>)}</div>}
-        <div className="predictor-field-strip">{field.map((team) => <button type="button" key={team.name} className={team.name===focusTeam?"is-selected":""} onClick={() => setFocusTeam(team.name)}><b>{team.seed}</b><span>{team.short}</span><small>{team.finalWins}–{team.finalLosses}</small></button>)}</div>
+        <div className="predictor-field-strip">{table.map((team) => <button type="button" key={team.name} className={`${team.name===focusTeam?"is-selected":""} ${team.seed===8?"is-cutline":""}`} onClick={() => setFocusTeam(team.name)}><b>{team.seed}</b><span>{team.short}</span><small>{team.finalWins}–{team.finalLosses}</small></button>)}</div>
       </div>
 
       <aside className="predictor-focus-panel">
