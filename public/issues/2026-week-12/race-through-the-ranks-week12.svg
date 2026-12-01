@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2100" viewBox="0 0 1600 2100" role="img" aria-labelledby="title description">
+  <title id="title">Race Through the Ranks — Weeks 1 through 12</title>
+  <desc id="description">The existing Chestnut Farms bump chart extended from the Week 11 standings to the official Week 12 standings.</desc>
+
+  <defs>
+    <clipPath id="br"><circle cx="1215" cy="540" r="39"/></clipPath>
+    <clipPath id="tpb"><circle cx="1215" cy="645" r="39"/></clipPath>
+    <clipPath id="cuc"><circle cx="1215" cy="749" r="39"/></clipPath>
+    <clipPath id="gmhk"><circle cx="1215" cy="853" r="39"/></clipPath>
+    <clipPath id="pat"><circle cx="1215" cy="957" r="39"/></clipPath>
+    <clipPath id="dit"><circle cx="1215" cy="1061" r="39"/></clipPath>
+    <clipPath id="tet"><circle cx="1215" cy="1165" r="39"/></clipPath>
+    <clipPath id="ach"><circle cx="1215" cy="1269" r="39"/></clipPath>
+    <clipPath id="ril"><circle cx="1215" cy="1373" r="39"/></clipPath>
+    <clipPath id="corn"><circle cx="1215" cy="1477" r="39"/></clipPath>
+    <clipPath id="chase"><circle cx="1215" cy="1581" r="39"/></clipPath>
+    <clipPath id="price"><circle cx="1215" cy="1685" r="39"/></clipPath>
+  </defs>
+
+  <image href="../2026-week-11/race-through-the-ranks.png" x="0" y="0" width="1600" height="2100"/>
+
+  <!-- Update the original title treatment without disturbing Weeks 1–11. -->
+  <rect x="509" y="300" width="583" height="46" rx="23" fill="#e9b949"/>
+  <text x="800" y="329" text-anchor="middle" fill="#101820" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="800" letter-spacing=".5">OFFICIAL MOVEMENT • WEEKS 1–12</text>
+  <text x="1335" y="386" text-anchor="middle" fill="#b7c1cd" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="800">W12</text>
+
+  <!-- Clear the old right-hand labels while retaining the Week 11 logo endpoints. -->
+  <g fill="#0d151d">
+    <rect x="1253" y="504" width="279" height="73"/>
+    <rect x="1253" y="609" width="279" height="73"/>
+    <rect x="1253" y="713" width="279" height="73"/>
+    <rect x="1253" y="817" width="279" height="73"/>
+    <rect x="1253" y="921" width="279" height="73"/>
+    <rect x="1253" y="1025" width="279" height="73"/>
+    <rect x="1253" y="1129" width="279" height="73"/>
+    <rect x="1253" y="1233" width="279" height="73"/>
+    <rect x="1253" y="1337" width="279" height="73"/>
+    <rect x="1253" y="1441" width="279" height="73"/>
+    <rect x="1253" y="1545" width="279" height="73"/>
+    <rect x="1253" y="1649" width="279" height="73"/>
+  </g>
+  <g stroke="#34404b" stroke-width="2" opacity=".9">
+    <line x1="1253" y1="540" x2="1511" y2="540"/><line x1="1253" y1="645" x2="1511" y2="645"/>
+    <line x1="1253" y1="749" x2="1511" y2="749"/><line x1="1253" y1="853" x2="1511" y2="853"/>
+    <line x1="1253" y1="957" x2="1511" y2="957"/><line x1="1253" y1="1061" x2="1511" y2="1061"/>
+    <line x1="1253" y1="1165" x2="1511" y2="1165"/><line x1="1253" y1="1269" x2="1511" y2="1269"/>
+    <line x1="1253" y1="1373" x2="1511" y2="1373"/><line x1="1253" y1="1477" x2="1511" y2="1477"/>
+    <line x1="1253" y1="1581" x2="1511" y2="1581"/><line x1="1253" y1="1685" x2="1511" y2="1685"/>
+  </g>
+
+  <!-- Week 11 to Week 12 movement. Black under-strokes match the original chart. -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M1252 540 L1298 645" stroke="#02060a" stroke-width="22"/><path d="M1252 540 L1298 645" stroke="#c79a68" stroke-width="11"/>
+    <path d="M1252 645 L1298 540" stroke="#02060a" stroke-width="22"/><path d="M1252 645 L1298 540" stroke="#064c86" stroke-width="11"/>
+    <path d="M1252 749 L1298 957" stroke="#02060a" stroke-width="22"/><path d="M1252 749 L1298 957" stroke="#b5bac0" stroke-width="11"/>
+    <path d="M1252 853 L1298 749" stroke="#02060a" stroke-width="22"/><path d="M1252 853 L1298 749" stroke="#ffd200" stroke-width="11"/>
+    <path d="M1252 957 L1298 1269" stroke="#02060a" stroke-width="22"/><path d="M1252 957 L1298 1269" stroke="#f24f98" stroke-width="11"/>
+    <path d="M1252 1061 L1298 853" stroke="#02060a" stroke-width="22"/><path d="M1252 1061 L1298 853" stroke="#174d38" stroke-width="11"/>
+    <path d="M1252 1165 L1298 1061" stroke="#02060a" stroke-width="22"/><path d="M1252 1165 L1298 1061" stroke="#86c9e6" stroke-width="11"/>
+    <path d="M1252 1269 L1298 1373" stroke="#02060a" stroke-width="22"/><path d="M1252 1269 L1298 1373" stroke="#00a9ad" stroke-width="11"/>
+    <path d="M1252 1373 L1298 1165" stroke="#02060a" stroke-width="22"/><path d="M1252 1373 L1298 1165" stroke="#d35b11" stroke-width="11"/>
+    <path d="M1252 1477 L1298 1477" stroke="#02060a" stroke-width="22"/><path d="M1252 1477 L1298 1477" stroke="#8bd25b" stroke-width="11"/>
+    <path d="M1252 1581 L1298 1581" stroke="#02060a" stroke-width="22"/><path d="M1252 1581 L1298 1581" stroke="#ed3430" stroke-width="11"/>
+    <path d="M1252 1685 L1298 1685" stroke="#02060a" stroke-width="22"/><path d="M1252 1685 L1298 1685" stroke="#5b2794" stroke-width="11"/>
+  </g>
+
+  <!-- Reuse the original team logos as the new Week 12 endpoints. -->
+  <g transform="translate(120 105)"><image href="../2026-week-11/race-through-the-ranks.png" width="1600" height="2100" clip-path="url(#br)"/></g>
+  <g transform="translate(120 -105)"><image href="../2026-week-11/race-through-the-ranks.png" width="1600" height="2100" clip-path="url(#tpb)"/></g>
+  <g transform="translate(120 208)"><image href="../2026-week-11/race-through-the-ranks.png" width="1600" height="2100" clip-path="url(#cuc)"/></g>
+  <g transform="translate(120 -104)"><image href="../2026-week-11/race-through-the-ranks.png" width="1600" height="2100" clip-path="url(#gmhk)"/></g>
+  <g transform="translate(120 312)"><image href="../2026-week-11/race-through-the-ranks.png" width="1600" height="2100" clip-path="url(#pat)"/></g>
+  <g transform="translate(120 -208)"><image href="../2026-week-11/race-through-the-ranks.png" width="1600" height="2100" clip-path="url(#dit)"/></g>
+  <g transform="translate(120 -104)"><image href="../2026-week-11/race-through-the-ranks.png" width="1600" height="2100" clip-path="url(#tet)"/></g>
+  <g transform="translate(120 104)"><image href="../2026-week-11/race-through-the-ranks.png" width="1600" height="2100" clip-path="url(#ach)"/></g>
+  <g transform="translate(120 -208)"><image href="../2026-week-11/race-through-the-ranks.png" width="1600" height="2100" clip-path="url(#ril)"/></g>
+  <g transform="translate(120 0)"><image href="../2026-week-11/race-through-the-ranks.png" width="1600" height="2100" clip-path="url(#corn)"/></g>
+  <g transform="translate(120 0)"><image href="../2026-week-11/race-through-the-ranks.png" width="1600" height="2100" clip-path="url(#chase)"/></g>
+  <g transform="translate(120 0)"><image href="../2026-week-11/race-through-the-ranks.png" width="1600" height="2100" clip-path="url(#price)"/></g>
+
+  <g fill="#f7f1e8" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="800">
+    <text x="1380" y="546">Taylor Park Boys</text>
+    <text x="1380" y="651">Brown Rice</text>
+    <text x="1380" y="755">Gibbs Me Her Kittle</text>
+    <text x="1380" y="859">Drake It Till You Make It</text>
+    <text x="1380" y="963">Cooking Up Collusion</text>
+    <text x="1380" y="1067">Show Me Your TET</text>
+    <text x="1380" y="1171">RI Lion’s</text>
+    <text x="1380" y="1275">Team PatSmear</text>
+    <text x="1380" y="1379">Achanesaw Massacre</text>
+    <text x="1380" y="1483">Colonel Corn</text>
+    <text x="1380" y="1587">Let’s Cut to the Chase</text>
+    <text x="1380" y="1691">The Price Is Right</text>
+  </g>
+</svg>
