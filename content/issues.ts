@@ -3,9 +3,11 @@ import { week8Issue } from "./week8";
 import { week9Issue } from "./week9";
 import { week10Issue } from "./week10";
 import { week11Issue } from "./week11";
+import { week12Issue } from "./week12";
 
 export type Result = { away: string; awayScore: number; home: string; homeScore: number; note?: string };
-export type Standing = { rank: number; team: string; record: string; points: number; pointsAgainst: number };
+export type PlayoffStatus = "one-seed" | "bye" | "clinched" | "eliminated";
+export type Standing = { rank: number; team: string; record: string; points: number; pointsAgainst: number; playoffStatus?: PlayoffStatus };
 export type HistoryRow = { manager: string; club: string; titles: string; playoffs: string; note: string };
 export type AlternateStanding = { rank: number; team: string; record: string; official: string; medianEffect: string };
 export type BStanding = { rank: number; team: string; manager: string; record: string; points: number; pointsAgainst: number; movement: string };
@@ -28,7 +30,8 @@ export type Issue = {
   panicMeter?: { team: string; level: string; score: number; detail: string }[];
   noMedian?: { intro: string; standings: AlternateStanding[]; notes: { headline: string; body: string }[] };
   luckFile?: { headline: string; deck: string; rows: { week: string; decision: string; margin: string }[]; conclusion: string };
-  bLeague?: { headline: string; deck: string; standings: BStanding[]; watch: { label: string; headline: string; body: string }[] };
+  bLeague?: { headline: string; deck: string; median?: string; results?: Result[]; standings: BStanding[]; watch: { label: string; headline: string; body: string }[] };
+  playoffBracket?: { title: string; deck: string; roundOne: { highSeed: number; highTeam: string; lowSeed: number; lowTeam: string }[]; note: string };
   stockMarket?: { up: { team: string; detail: string }[]; down: { team: string; detail: string }[] };
   trafficJam?: { intro: string; stats: { value: string; label: string }[]; body: string[] };
   performanceDesk?: { boom: { player: string; points: string; detail: string }[]; bust: { player: string; points: string; detail: string }[]; bench: { player: string; points: string; detail: string }[] };
@@ -39,10 +42,10 @@ export type Issue = {
   managerEfficiency?: { team: string; manager: string; score: number; optimal: number; efficiency: number; verdict: string }[];
   commissionerReview?: { headline: string; deck: string; ruling: string; body: string[] };
   nextWeekTeaser?: { kicker: string; headline: string; body: string };
-  comingSunday?: { title: string; body: string };
+  comingSunday?: { title: string; body: string; matchups?: { away: string; home: string; note?: string }[] };
 };
 
-export const issues: Issue[] = [week11Issue, week10Issue, week9Issue, week8Issue, week7Issue, {
+export const issues: Issue[] = [week12Issue, week11Issue, week10Issue, week9Issue, week8Issue, week7Issue, {
   slug: "2026-week-06", issueNumber: 6, season: 2026, week: "Week 6", date: "October 20, 2026",
   median: "120.05",
   kicker: "Year XVI · Week Six · Median Line 120.05",
