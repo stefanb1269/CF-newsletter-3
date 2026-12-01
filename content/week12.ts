@@ -114,7 +114,7 @@ export const week12Issue: Issue = {
   ],
   standings: week12Standings,
   bumpChart: {
-    image: "/issues/2026-week-12/race-through-the-ranks-week12.svg",
+    image: "/issues/2026-week-12/race-through-the-ranks-week12-fixed.svg",
     alt: "Chestnut Farms week-by-week standings bump chart extended through Week 12",
     caption: "The original race through the ranks continues into Week XII: Taylor Park retakes first, Nico jumps two places and Pat drops to the final playoff seed."
   },
