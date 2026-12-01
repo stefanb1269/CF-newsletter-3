@@ -113,6 +113,11 @@ export const week12Issue: Issue = {
     { label:"Busted", winner:"Team PatSmear", detail:"The league-low total and 35.80 points stranded." }
   ],
   standings: week12Standings,
+  bumpChart: {
+    image: "/issues/2026-week-12/race-through-the-ranks-week12.svg",
+    alt: "Chestnut Farms week-by-week standings bump chart extended through Week 12",
+    caption: "The original race through the ranks continues into Week XII: Taylor Park retakes first, Nico jumps two places and Pat drops to the final playoff seed."
+  },
   rankings: [
     { rank:1, team:"Taylor Park Boys", movement:"▲ 1", blurb:"Stefan ended the eight-game streak with 180.15 and reclaimed the city." },
     { rank:2, team:"Brown Rice", movement:"▼ 1", blurb:"The score was excellent; the opponent was better. The clinched berth softens the crash." },
