@@ -2,25 +2,26 @@
 
 import { useMemo, useState } from "react";
 
-type Team = { rank:number; name:string; manager:string; wins:number; losses:number; points:number; clinched?:boolean };
+type Team = { rank:number; name:string; short:string; manager:string; wins:number; losses:number; points:number; clinched?:boolean };
 type WeekNumber = 13 | 14;
 type Matchup = { id:string; week:WeekNumber; away:string; home:string };
 type SimTeam = Team & { finalWins:number; finalLosses:number; seed:number };
+type View = "bracket" | "standings";
 
 const PLAYOFF_SPOTS = 8;
 const teams: Team[] = [
-  { rank:1,name:"Taylor Park Boys",manager:"Stefan",wins:16,losses:8,points:1776.45,clinched:true },
-  { rank:2,name:"Brown Rice",manager:"Dave Jr.",wins:16,losses:8,points:1698.25,clinched:true },
-  { rank:3,name:"Gibbs Me Her Kittle",manager:"Nate",wins:13,losses:11,points:1676.50 },
-  { rank:4,name:"Drake It Till You Make It",manager:"Dave Sr.",wins:13,losses:11,points:1595.30 },
-  { rank:5,name:"Cooking up Collusion",manager:"Darren",wins:13,losses:11,points:1579.75 },
-  { rank:6,name:"Show Me Your Tet",manager:"Derric",wins:12,losses:12,points:1670.55 },
-  { rank:7,name:"RI Lion’s",manager:"Nico",wins:12,losses:12,points:1646.40 },
-  { rank:8,name:"Team PatSmear",manager:"Pat",wins:11,losses:13,points:1536.99 },
-  { rank:9,name:"Achanesaw Massacre",manager:"Jake",wins:10,losses:14,points:1608.30 },
-  { rank:10,name:"Colonel Corn",manager:"Johnny No",wins:10,losses:14,points:1552.05 },
-  { rank:11,name:"Let’s Cut to the Chase",manager:"Jon",wins:9,losses:15,points:1529.05 },
-  { rank:12,name:"The Price is Right",manager:"Anthony",wins:9,losses:15,points:1430.25 },
+  { rank:1,name:"Taylor Park Boys",short:"TPB",manager:"Stefan",wins:16,losses:8,points:1776.45,clinched:true },
+  { rank:2,name:"Brown Rice",short:"BR",manager:"Dave Jr.",wins:16,losses:8,points:1698.25,clinched:true },
+  { rank:3,name:"Gibbs Me Her Kittle",short:"GMHK",manager:"Nate",wins:13,losses:11,points:1676.50 },
+  { rank:4,name:"Drake It Till You Make It",short:"DIT",manager:"Dave Sr.",wins:13,losses:11,points:1595.30 },
+  { rank:5,name:"Cooking up Collusion",short:"CUC",manager:"Darren",wins:13,losses:11,points:1579.75 },
+  { rank:6,name:"Show Me Your Tet",short:"TET",manager:"Derric",wins:12,losses:12,points:1670.55 },
+  { rank:7,name:"RI Lion’s",short:"RIL",manager:"Nico",wins:12,losses:12,points:1646.40 },
+  { rank:8,name:"Team PatSmear",short:"PAT",manager:"Pat",wins:11,losses:13,points:1536.99 },
+  { rank:9,name:"Achanesaw Massacre",short:"ACH",manager:"Jake",wins:10,losses:14,points:1608.30 },
+  { rank:10,name:"Colonel Corn",short:"CORN",manager:"Johnny No",wins:10,losses:14,points:1552.05 },
+  { rank:11,name:"Let’s Cut to the Chase",short:"CHASE",manager:"Jon",wins:9,losses:15,points:1529.05 },
+  { rank:12,name:"The Price is Right",short:"PRICE",manager:"Anthony",wins:9,losses:15,points:1430.25 },
 ];
 
 const matchups: Matchup[] = [
@@ -44,7 +45,7 @@ const initialWinners = Object.fromEntries(matchups.map((game) => {
   return [game.id, away.rank < home.rank ? away.name : home.name];
 })) as Record<string,string>;
 
-const initialMedian = Object.fromEntries([13,14].flatMap((week) => teams.map((team) => [`${week}-${team.name}`,team.rank <= 6]))) as Record<string,boolean>;
+const initialMedian = Object.fromEntries(([13,14] as WeekNumber[]).flatMap((week) => teams.map((team) => [`${week}-${team.name}`,team.rank <= 6]))) as Record<string,boolean>;
 
 function simulate(winners:Record<string,string>,median:Record<string,boolean>):SimTeam[] {
   const ledger = new Map(teams.map((team) => [team.name,{...team,finalWins:team.wins,finalLosses:team.losses}]));
@@ -61,75 +62,104 @@ function simulate(winners:Record<string,string>,median:Record<string,boolean>):S
   return [...ledger.values()].sort((a,b) => b.finalWins-a.finalWins || b.points-a.points).map((team,index) => ({...team,seed:index+1}));
 }
 
-function opponentFor(team:string,week:WeekNumber) {
-  const game = matchups.find((entry) => entry.week === week && (entry.away === team || entry.home === team));
-  return game ? (game.away === team ? game.home : game.away) : "TBD";
-}
-
-export function PlayoffRoadmap() {
-  const [teamName,setTeamName] = useState(teams[7].name);
-  const [winners,setWinners] = useState(initialWinners);
-  const [median,setMedian] = useState(initialMedian);
-  const selected = teams.find((team) => team.name === teamName) ?? teams[0];
-  const table = useMemo(() => simulate(winners,median),[winners,median]);
-  const selectedProjection = table.find((team) => team.name === teamName)!;
-
-  const routes = Array.from({length:16},(_,mask) => ({
-    h13:Boolean(mask&8),m13:Boolean(mask&4),h14:Boolean(mask&2),m14:Boolean(mask&1),
-  })).map((route) => {
+function personalRoutes(teamName:string,winners:Record<string,string>,median:Record<string,boolean>) {
+  return Array.from({length:16},(_,mask) => ({h13:Boolean(mask&8),m13:Boolean(mask&4),h14:Boolean(mask&2),m14:Boolean(mask&1)})).map((route) => {
     const nextWinners = {...winners};
     const nextMedian = {...median};
     ([13,14] as WeekNumber[]).forEach((week) => {
       const game = matchups.find((entry) => entry.week === week && (entry.away === teamName || entry.home === teamName))!;
-      const h2hWin = week === 13 ? route.h13 : route.h14;
-      nextWinners[game.id] = h2hWin ? teamName : (game.away === teamName ? game.home : game.away);
+      const winsHeadToHead = week === 13 ? route.h13 : route.h14;
+      nextWinners[game.id] = winsHeadToHead ? teamName : (game.away === teamName ? game.home : game.away);
       nextMedian[`${week}-${teamName}`] = week === 13 ? route.m13 : route.m14;
     });
-    const projected = simulate(nextWinners,nextMedian);
-    const row = projected.find((team) => team.name === teamName)!;
-    const ninth = projected[8];
-    const inField = row.seed <= PLAYOFF_SPOTS;
-    const tiebreak = row.finalWins === ninth.finalWins;
-    const decisions = Number(route.h13)+Number(route.m13)+Number(route.h14)+Number(route.m14);
-    return {...route,row,inField,tiebreak,decisions};
-  }).sort((a,b) => Number(b.inField)-Number(a.inField) || a.decisions-b.decisions || a.row.seed-b.row.seed);
+    const row = simulate(nextWinners,nextMedian).find((team) => team.name === teamName)!;
+    return {...route,row,inField:row.seed <= PLAYOFF_SPOTS};
+  });
+}
 
+function gameFor(teamName:string,week:WeekNumber) {
+  return matchups.find((game) => game.week === week && (game.away === teamName || game.home === teamName))!;
+}
+
+function TeamBadge({team}:{team:Team}) { return <span className="predictor-badge" aria-hidden="true">{team.short}</span>; }
+
+function BracketSlot({team}:{team?:SimTeam}) {
+  return <div className="bracket-slot">{team ? <><b>{team.seed}</b><TeamBadge team={team}/><span><strong>{team.name}</strong><small>{team.finalWins}–{team.finalLosses}</small></span></> : <span className="bracket-tbd">TBD</span>}</div>;
+}
+
+export function PlayoffRoadmap({embedded=false}:{embedded?:boolean}) {
+  const [focusTeam,setFocusTeam] = useState("Team PatSmear");
+  const [selectedWeek,setSelectedWeek] = useState<WeekNumber>(13);
+  const [view,setView] = useState<View>("bracket");
+  const [winners,setWinners] = useState(initialWinners);
+  const [median,setMedian] = useState(initialMedian);
+  const table = useMemo(() => simulate(winners,median),[winners,median]);
+  const focus = table.find((team) => team.name === focusTeam)!;
+  const routes = useMemo(() => personalRoutes(focusTeam,winners,median),[focusTeam,winners,median]);
   const qualifyingRoutes = routes.filter((route) => route.inField).length;
-  const currentCutoff = table[7];
-  const currentNinth = table[8];
-  const currentStatus = selected.clinched ? "CLINCHED" : selectedProjection.seed <= 8 ? "IN THE FIELD" : "OUTSIDE LOOKING IN";
+  const field = table.slice(0,8);
+  const hunt = table.slice(8);
+  const focusedGames = ([13,14] as WeekNumber[]).map((week) => gameFor(focusTeam,week));
+  const reset = () => { setWinners(initialWinners); setMedian(initialMedian); };
 
-  const setPreset = (preset:"chalk"|"chaos"|"reset") => {
-    if (preset === "reset" || preset === "chalk") { setWinners(initialWinners); setMedian(initialMedian); return; }
-    setWinners(Object.fromEntries(matchups.map((game,index) => [game.id,index%2 ? game.away : game.home])));
-    setMedian(Object.fromEntries([13,14].flatMap((week) => teams.map((team,index) => [`${week}-${team.name}`,(index+week)%2===0]))));
-  };
+  return <div className={embedded ? "predictor-page is-embedded" : "predictor-page"}>
+    <header className="predictor-hero">
+      <div><span>Chestnut Farms Playoff Machine</span><h1>The Final Getaway</h1><p>Pick every winner. Set every median result. Watch the eight-team field, seed line and each manager’s escape route change instantly.</p></div>
+      <div className="wanted-level" aria-label="Six star wanted level"><div><b>★</b><b>★</b><b>★</b><b>★</b><b>★</b><b>★</b></div><span>Wanted: Eight playoff spots</span></div>
+    </header>
 
-  return <main id="main-content" className="roadmap-page">
-    <header className="roadmap-hero"><span>Chestnut Farms · Weeks 13–14 · Interactive Scenario Engine</span><h1>The Final Getaway</h1><p>Pick any manager, decide every remaining head-to-head game and set every median result. The bracket, cut line and all sixteen routes for the selected team update instantly.</p><div className="roadmap-rule"><strong>Eight spots. Four decisions each.</strong><span>Points for breaks record ties</span></div></header>
-
-    <section className="roadmap-console" aria-label="Interactive playoff scenario builder">
-      <label className="roadmap-select team-select"><span>Whose getaway are we planning?</span><select value={teamName} onChange={(event) => setTeamName(event.target.value)}>{teams.map((team) => <option key={team.name} value={team.name}>{team.rank}. {team.name} — {team.manager}</option>)}</select></label>
-      <div className="roadmap-presets"><button type="button" onClick={() => setPreset("chalk")}>Higher seeds win</button><button type="button" onClick={() => setPreset("chaos")}>Load chaos</button><button type="button" onClick={() => setPreset("reset")}>Reset board</button></div>
+    <section className="predictor-toolbar" aria-label="Playoff simulator controls">
+      <label><span>Follow your team</span><select value={focusTeam} onChange={(event) => setFocusTeam(event.target.value)}>{teams.map((team) => <option key={team.name} value={team.name}>{team.manager} · {team.name}</option>)}</select></label>
+      <div className="predictor-week-tabs" aria-label="Schedule week">{([13,14] as WeekNumber[]).map((week) => <button type="button" key={week} aria-pressed={selectedWeek===week} onClick={() => setSelectedWeek(week)}>Week {week}</button>)}</div>
+      <div className="predictor-view-tabs" aria-label="Playoff view"><button type="button" aria-pressed={view==="bracket"} onClick={() => setView("bracket")}>Bracket</button><button type="button" aria-pressed={view==="standings"} onClick={() => setView("standings")}>Standings</button></div>
+      <div className="predictor-actions"><button type="button" onClick={reset}>Load chalk</button><button type="button" onClick={reset}>Reset</button></div>
     </section>
 
-    <section className={`roadmap-result ${selected.clinched ? "is-clinched" : selectedProjection.seed <= 8 ? "is-bubble" : "is-eliminated"}`} aria-live="polite">
-      <div className="roadmap-teamline"><span>Current: {selected.wins}–{selected.losses} · No. {selected.rank}</span><h2>{selected.name}</h2><p>{selected.manager} · {selected.points.toFixed(2)} current PF</p></div>
-      <div className="roadmap-outcome"><span>Live scenario</span><strong>{selectedProjection.finalWins}–{selectedProjection.finalLosses}</strong><b>#{selectedProjection.seed} · {currentStatus}</b></div>
-      <div className="roadmap-seeds"><article><span>Week 13</span><strong>vs. {opponentFor(teamName,13)}</strong></article><article><span>Week 14</span><strong>vs. {opponentFor(teamName,14)}</strong></article></div>
-      <p className="roadmap-verdict">{selected.clinched ? "The winners-bracket ticket is already secured. These controls determine only the seed and opening-round opponent." : `${qualifyingRoutes} of this team’s 16 possible personal result combinations currently finish inside the top eight, holding every other result on this board constant.`}</p>
+    <section className="predictor-workspace">
+      <div className="predictor-schedule">
+        <header><div><span>Pick your winners</span><h2>Week {selectedWeek}</h2></div><b>{matchups.filter((game) => game.week===selectedWeek).length} games</b></header>
+        <p className="predictor-instruction">Tap a team to award the head-to-head win. Tap its median pill to switch between above and below the weekly median.</p>
+        <div className="predictor-game-list">{matchups.filter((game) => game.week===selectedWeek).map((game) => {
+          const away = teams.find((team) => team.name===game.away)!;
+          const home = teams.find((team) => team.name===game.home)!;
+          return <article className={(away.name===focusTeam||home.name===focusTeam)?"is-focus-game":""} key={game.id}>
+            {[away,home].map((team,index) => <div className="predictor-team-pick" key={team.name}>
+              <button type="button" className="predictor-winner-pick" aria-pressed={winners[game.id]===team.name} onClick={() => setWinners((current) => ({...current,[game.id]:team.name}))}>
+                <TeamBadge team={team}/><span><strong>{team.name}</strong><small>{team.wins}–{team.losses} · {team.manager}</small></span><b>{winners[game.id]===team.name?"WIN":"PICK"}</b>
+              </button>
+              <button type="button" className="median-pill" aria-pressed={median[`${selectedWeek}-${team.name}`]} onClick={() => setMedian((current) => ({...current,[`${selectedWeek}-${team.name}`]:!current[`${selectedWeek}-${team.name}`]}))}>{median[`${selectedWeek}-${team.name}`]?"Median W":"Median L"}</button>
+              {index===0 && <em>VS</em>}
+            </div>)}
+          </article>;
+        })}</div>
+      </div>
+
+      <div className="predictor-landscape" aria-live="polite">
+        <header><div><span>Live playoff picture</span><h2>If the picks held</h2></div><b>Top 8 qualify</b></header>
+        {view === "bracket" ? <div className="live-bracket">
+          <div className="bracket-column"><h3>Quarterfinals</h3><article><BracketSlot team={field[0]}/><BracketSlot team={field[7]}/></article><article><BracketSlot team={field[3]}/><BracketSlot team={field[4]}/></article></div>
+          <div className="bracket-column bracket-middle"><h3>Semifinals</h3><article><BracketSlot/><BracketSlot/></article><article><BracketSlot/><BracketSlot/></article></div>
+          <div className="bracket-column bracket-final-column"><h3>Championship</h3><article><BracketSlot/><BracketSlot/></article><div className="trophy-lockup"><b>VI</b><span>Chestnut Farms<br/>Championship</span></div></div>
+          <div className="bracket-column"><h3>Quarterfinals</h3><article><BracketSlot team={field[1]}/><BracketSlot team={field[6]}/></article><article><BracketSlot team={field[2]}/><BracketSlot team={field[5]}/></article></div>
+        </div> : <div className="predictor-standings"><div className="standings-head"><span>Seed</span><span>Club</span><span>Projected</span><span>PF</span></div>{table.map((team) => <button type="button" key={team.name} className={`${team.seed===8?"is-cutline":""} ${team.name===focusTeam?"is-selected":""}`} onClick={() => setFocusTeam(team.name)}><b>{team.seed}</b><TeamBadge team={team}/><span><strong>{team.name}</strong><small>{team.manager}</small></span><em>{team.finalWins}–{team.finalLosses}</em><i>{team.points.toFixed(2)}</i></button>)}</div>}
+        <div className="predictor-field-strip">{field.map((team) => <button type="button" key={team.name} className={team.name===focusTeam?"is-selected":""} onClick={() => setFocusTeam(team.name)}><b>{team.seed}</b><span>{team.short}</span><small>{team.finalWins}–{team.finalLosses}</small></button>)}</div>
+      </div>
+
+      <aside className="predictor-focus-panel">
+        <header><span>Follow your team</span><TeamBadge team={focus}/><h2>{focus.name}</h2><p>{focus.manager} · Current No. {teams.find((team) => team.name===focusTeam)!.rank}</p></header>
+        <div className={`focus-status ${focus.seed<=8?"is-in":"is-out"}`}><span>Live scenario</span><strong>#{focus.seed}</strong><b>{focus.finalWins}–{focus.finalLosses}</b><em>{focus.clinched?"CLINCHED":focus.seed<=8?"IN THE FIELD":"OUTSIDE LOOKING IN"}</em></div>
+        <div className="route-meter"><span><b>{qualifyingRoutes}</b> of 16 personal routes qualify</span><i><b style={{width:`${qualifyingRoutes/16*100}%`}}/></i></div>
+        <div className="focus-schedule"><h3>Remaining missions</h3>{focusedGames.map((game) => {
+          const week = game.week;
+          const opponent = game.away===focusTeam?game.home:game.away;
+          const h2hWin = winners[game.id]===focusTeam;
+          const medianWin = median[`${week}-${focusTeam}`];
+          return <article key={game.id}><span>Week {week}</span><strong>vs. {opponent}</strong><div><b className={h2hWin?"win":"loss"}>H2H {h2hWin?"W":"L"}</b><b className={medianWin?"win":"loss"}>Median {medianWin?"W":"L"}</b></div></article>;
+        })}</div>
+        <div className="bubble-watch"><h3>Bubble watch</h3>{hunt.map((team) => <button type="button" key={team.name} onClick={() => setFocusTeam(team.name)}><b>{team.seed}</b><span>{team.name}</span><small>{team.finalWins}–{team.finalLosses}</small></button>)}</div>
+      </aside>
     </section>
 
-    <section className="roadmap-schedule" aria-labelledby="scenario-board-title">
-      <div className="section-title compact"><span>Every Dependency</span><h2 id="scenario-board-title">Choose the Matchup Winners</h2></div>
-      {([13,14] as WeekNumber[]).map((week) => <div className="roadmap-week" key={week}><h3>Week {week}</h3><div className="roadmap-game-grid">{matchups.filter((game) => game.week === week).map((game) => <article key={game.id} className={(game.away===teamName||game.home===teamName)?"selected-game":""}><span>Head-to-head winner</span><div><button type="button" aria-pressed={winners[game.id]===game.away} onClick={() => setWinners((current) => ({...current,[game.id]:game.away}))}>{game.away}</button><b>vs.</b><button type="button" aria-pressed={winners[game.id]===game.home} onClick={() => setWinners((current) => ({...current,[game.id]:game.home}))}>{game.home}</button></div></article>)}</div>
-        <div className="median-board"><h4>Median decisions</h4>{teams.map((team) => <button type="button" key={`${week}-${team.name}`} aria-pressed={median[`${week}-${team.name}`]} className={team.name===teamName?"selected-team":""} onClick={() => setMedian((current) => ({...current,[`${week}-${team.name}`]:!current[`${week}-${team.name}`]}))}><span>{team.name}</span><b>{median[`${week}-${team.name}`]?"ABOVE · WIN":"BELOW · LOSS"}</b></button>)}</div>
-      </div>)}
-    </section>
-
-    <section className="route-matrix" aria-labelledby="route-title"><div className="section-title compact"><span>Personal Outcomes</span><h2 id="route-title">All 16 Routes for {selected.manager}</h2></div><p className="section-intro">Each card changes only {selected.name}’s four remaining decisions. All other matchup and median choices stay exactly as set above. “Tiebreak” means final points can still move the club across the cut line.</p><div className="route-grid">{routes.map((route,index) => <article key={`${route.h13}-${route.m13}-${route.h14}-${route.m14}-${index}`} className={route.inField?"route-in":"route-out"}><header><strong>#{route.row.seed}</strong><span>{route.inField?(route.tiebreak?"TIEBREAK ROUTE":"PLAYOFF ROUTE"):"OUT"}</span><b>{route.row.finalWins}–{route.row.finalLosses}</b></header><div><p><strong>W13:</strong> {route.h13?"H2H win":"H2H loss"} · {route.m13?"Median win":"Median loss"}</p><p><strong>W14:</strong> {route.h14?"H2H win":"H2H loss"} · {route.m14?"Median win":"Median loss"}</p></div></article>)}</div></section>
-
-    <section className="roadmap-table" aria-labelledby="race-table-title"><div><span>Live projected finish</span><h2 id="race-table-title">The Cut Line</h2><p>Current points are used as the provisional tiebreak. Future points can reorder clubs with the same final record.</p></div><div className="table-wrap"><table><thead><tr><th>Seed</th><th>Club</th><th>Projected</th><th>Current PF</th><th>Status</th></tr></thead><tbody>{table.map((team) => <tr key={team.name} className={`${team.seed===8?"cut-line":""} ${team.name===teamName?"selected-row":""}`}><td>{team.seed}</td><th>{team.name}<small>{team.manager}</small></th><td>{team.finalWins}–{team.finalLosses}</td><td>{team.points.toFixed(2)}</td><td>{team.clinched?"✓ Clinched":team.seed<=8?"In field":"Chasing"}</td></tr>)}</tbody></table></div></section>
-    <aside className="roadmap-disclaimer"><strong>The live pressure point</strong><p>No. 8 {currentCutoff.name} currently finishes {currentCutoff.finalWins}–{currentCutoff.finalLosses}. No. 9 {currentNinth.name} finishes {currentNinth.finalWins}–{currentNinth.finalLosses}. If those win totals match, points for becomes the getaway driver.</p></aside>
-  </main>;
+    <footer className="predictor-note"><strong>How it works</strong><p>Every week awards two scoring decisions: one for the matchup and one for the league median. Final record sets the order; current points for is the provisional tiebreak when records match. Future scoring can still change tied seeds.</p></footer>
+  </div>;
 }

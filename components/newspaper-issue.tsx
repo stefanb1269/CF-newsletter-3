@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { issues, type Issue } from "@/content/issues";
 import { PlayoffCountdown } from "@/components/playoff-countdown";
+import { PlayoffRoadmap } from "@/components/playoff-roadmap";
 
 export function IssueHeader({ issue }: { issue: Issue }) { return <div className="issue-meta"><span>Vol. IX · No. {issue.issueNumber}</span><strong>{issue.week} · {issue.season}</strong><span>{issue.date}</span></div>; }
 
@@ -170,7 +171,7 @@ export function NewspaperIssue({ issue }: { issue: Issue }) {
     <PlayoffCountdown/>
     <header className="front-page-head"><p>{issue.kicker}</p><h1>{issue.headline}</h1><h2>{issue.deck}</h2></header>
     <figure className={`lead-image ${issue.heroOverlay ? "has-overlay" : ""}`}>
-      <Image src={issue.hero} alt={issue.heroAlt} width={1536} height={1024} priority/>
+      <Image src={issue.hero} alt={issue.heroAlt} width={issue.issueNumber === 12 ? 1000 : 1536} height={issue.issueNumber === 12 ? 1250 : 1024} priority/>
       {issue.heroOverlay && <><div className="hero-marquee">{issue.heroOverlay.eyebrow}</div><div className="hero-score"><strong>{issue.heroOverlay.score}</strong><b>{issue.heroOverlay.subline}</b></div></>}
       <figcaption>{issue.caption}</figcaption>
     </figure>
@@ -178,7 +179,7 @@ export function NewspaperIssue({ issue }: { issue: Issue }) {
     {issue.issueNumber === 12 && <PhotoFeature issue={issue}/>} 
     <Spotlight issue={issue}/><LuckFile issue={issue}/><Scoreboard issue={issue}/>
     <section className="story-section section-block"><div className="section-title"><span>Every Game, Examined</span><h2>{issue.issueNumber === 12 ? "Mission Reports" : "Complete Matchup Autopsies"}</h2></div><div className="story-grid">{issue.stories.map((story) => <article key={story.headline}><span>{story.section}</span><h3>{story.headline}</h3><p>{story.body}</p></article>)}</div></section>
-    <CommissionerReview issue={issue}/><PerformanceDesk issue={issue}/><ManagerEfficiency issue={issue}/><PositionLeaders issue={issue}/>{issue.awards.length > 0 && <WeeklyAwards issue={issue}/>}<BumpChart issue={issue}/><div className="analysis-grid"><StandingsTable issue={issue}/><PowerRankings issue={issue}/></div><PlayoffBracket issue={issue}/>{issue.issueNumber === 12 && <section className="roadmap-callout section-block"><span>Interactive · Every Team · Weeks 13–14</span><h2>Plan the Final Getaway</h2><p>Choose all twelve head-to-head results and all twenty-four median decisions. The live table and every personal playoff route recalculate immediately.</p><Link href="/playoff-roadmap">Open the playoff scenario engine →</Link></section>}<TrafficJam issue={issue}/><PanicMeter issue={issue}/><NoMedian issue={issue}/>{issue.issueNumber !== 12 && <PhotoFeature issue={issue}/>}<NewsDesk issue={issue}/><NFLFeature issue={issue}/><InjuryReport issue={issue}/><BLeague issue={issue}/><StockMarket issue={issue}/>{issue.history.length > 0 && <HistoryLedger issue={issue}/>} 
+    <CommissionerReview issue={issue}/><PerformanceDesk issue={issue}/><ManagerEfficiency issue={issue}/><PositionLeaders issue={issue}/>{issue.awards.length > 0 && <WeeklyAwards issue={issue}/>}<BumpChart issue={issue}/><div className="analysis-grid"><StandingsTable issue={issue}/><PowerRankings issue={issue}/></div><PlayoffBracket issue={issue}/>{issue.issueNumber === 12 && <section className="embedded-roadmap section-block"><PlayoffRoadmap embedded/></section>}<TrafficJam issue={issue}/><PanicMeter issue={issue}/><NoMedian issue={issue}/>{issue.issueNumber !== 12 && <PhotoFeature issue={issue}/>}<NewsDesk issue={issue}/><NFLFeature issue={issue}/><InjuryReport issue={issue}/><BLeague issue={issue}/><StockMarket issue={issue}/>{issue.history.length > 0 && <HistoryLedger issue={issue}/>} 
     {issue.nextWeekTeaser && <section className="week-teaser section-block"><span>{issue.nextWeekTeaser.kicker}</span><h2>{issue.nextWeekTeaser.headline}</h2><p>{issue.nextWeekTeaser.body}</p></section>}
     <section className="next-week"><span>Next Mission · Coming Sunday</span><h2>{upcoming.title}</h2><p>{upcoming.body}</p>{upcoming.matchups && <div className="next-matchups">{upcoming.matchups.map((game) => <article key={`${game.away}-${game.home}`}><strong>{game.away}</strong><b>vs.</b><strong>{game.home}</strong>{game.note && <small>{game.note}</small>}</article>)}</div>}</section>
     <nav className="issue-nav" aria-label="Issue navigation">{issues[issues.findIndex((entry) => entry.slug === issue.slug) + 1] ? <Link href={`/issues/${issues[issues.findIndex((entry) => entry.slug === issue.slug) + 1].slug}`}>← Previous issue</Link> : <span>← Previous issue</span>}<Link href="/archive">View the archive</Link>{issues[issues.findIndex((entry) => entry.slug === issue.slug) - 1] ? <Link href={`/issues/${issues[issues.findIndex((entry) => entry.slug === issue.slug) - 1].slug}`}>Next issue →</Link> : <span>Next issue →</span>}</nav>

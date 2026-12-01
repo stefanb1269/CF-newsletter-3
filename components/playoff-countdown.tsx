@@ -34,11 +34,15 @@ export function PlayoffCountdown() {
   ] as const;
 
   return <aside className="playoff-countdown" aria-label="Countdown to the Chestnut Farms fantasy playoffs" aria-live="polite">
-    <div className="countdown-objective"><span>Playoff Objective</span><strong>{values.live ? "Playoffs are live" : "The Final Heist Begins In"}</strong></div>
-    <div className="countdown-clock">
-      {cells.map(([value, label]) => <div key={label}><b suppressHydrationWarning>{String(value).padStart(2, "0")}</b><span>{label}</span></div>)}
+    <div className="countdown-heading">
+      <i aria-hidden="true">⚑</i>
+      <div><strong>{values.live ? "Playoffs are live!" : "Playoffs approaching!"}</strong><span>Playoffs begin Week 15</span></div>
+      <b aria-hidden="true">⚙</b>
     </div>
-    <LinkToRoadmap />
+    <div className="countdown-lower">
+      <div className="countdown-clock">{cells.map(([value, label]) => <div key={label}><b suppressHydrationWarning>{String(value).padStart(2, "0")}</b><span>{label}</span></div>)}</div>
+      <LinkToRoadmap />
+    </div>
   </aside>;
 }
 
