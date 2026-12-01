@@ -591,6 +591,11 @@ tbody th { font-weight:800; }
 .gta-issue .stock-grid article,.gta-issue .performance-grid article,.gta-issue .leader-grid article { border-color:#5c447c; }
 .gta-issue .bump-chart { border-top:8px solid var(--gta-pink); border-bottom:8px solid var(--gta-cyan); }
 
+/* Preserve dark-page typography while restoring contrast inside light cards. */
+.gta-issue .return-note,
+.gta-issue .stock-grid>div,
+.gta-issue .traffic-stats article { color:#171225; }
+
 /* Sleeper-inspired, two-level playoff countdown */
 .playoff-countdown { display:block; overflow:hidden; margin:18px 0 32px; padding:0; color:#f8fbff; background:#3a465b; border:0; border-radius:22px; box-shadow:0 12px 0 #090d1d,0 0 34px rgb(89 229 221 / 18%); font-family:Arial,sans-serif; }
 .countdown-heading { display:grid; grid-template-columns:auto 1fr auto; gap:18px; align-items:start; padding:18px 28px 20px; background:#354155; border-bottom:1px solid rgb(255 255 255 / 7%); }
