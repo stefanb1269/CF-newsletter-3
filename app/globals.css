@@ -121,6 +121,10 @@ tbody th { font-weight:800; }
 .b-league-bump-chart figcaption { margin-top:10px; color:#d8bf8a; font:italic 13px/1.45 Georgia,serif; }
 .b-league-grid { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(260px,.55fr); gap:28px; padding:24px; }
 .b-league table th small { display:block; margin-top:4px; color:#6d675c; font-weight:400; }
+.sopranos-issue .b-league-grid,
+.sopranos-issue .b-league-grid tbody,
+.sopranos-issue .b-league-grid tbody th small,
+.sopranos-issue .b-league-grid .promotion-watch span { color:#000; }
 .promotion-watch { border-top:5px solid var(--orange); }
 .promotion-watch article { padding:14px 2px; border-bottom:1px solid #968f80; }
 .promotion-watch h3 { margin:6px 0; font-size:1.18rem; line-height:1; }
