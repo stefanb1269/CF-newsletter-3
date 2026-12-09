@@ -4,6 +4,7 @@ import { week9Issue } from "./week9";
 import { week10Issue } from "./week10";
 import { week11Issue } from "./week11";
 import { week12Issue } from "./week12";
+import { week13Issue } from "./week13";
 
 export type Result = { away: string; awayScore: number; home: string; homeScore: number; note?: string };
 export type PlayoffStatus = "one-seed" | "bye" | "clinched" | "eliminated";
@@ -43,9 +44,18 @@ export type Issue = {
   commissionerReview?: { headline: string; deck: string; ruling: string; body: string[] };
   nextWeekTeaser?: { kicker: string; headline: string; body: string };
   comingSunday?: { title: string; body: string; matchups?: { away: string; home: string; note?: string }[] };
+  playoffRace?: {
+    locked: string[];
+    eliminated: string;
+    contenders: { seed: number; team: string; manager: string; record: string; path: string[] }[];
+  };
+  bLeagueRace?: {
+    headline: string; deck: string; intro: string; clinched: string[];
+    contenders: { seed: number; team: string; manager: string; record: string; label: string; path: string[] }[];
+  };
 };
 
-export const issues: Issue[] = [week12Issue, week11Issue, week10Issue, week9Issue, week8Issue, week7Issue, {
+export const issues: Issue[] = [week13Issue, week12Issue, week11Issue, week10Issue, week9Issue, week8Issue, week7Issue, {
   slug: "2026-week-06", issueNumber: 6, season: 2026, week: "Week 6", date: "October 20, 2026",
   median: "120.05",
   kicker: "Year XVI · Week Six · Median Line 120.05",

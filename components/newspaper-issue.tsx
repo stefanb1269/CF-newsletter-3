@@ -2,8 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { issues, type Issue } from "@/content/issues";
-import { PlayoffCountdown } from "@/components/playoff-countdown";
 import { PlayoffRoadmap } from "@/components/playoff-roadmap";
+import { PlayoffCountdown } from "@/components/playoff-countdown";
 
 export function IssueHeader({ issue }: { issue: Issue }) { return <div className="issue-meta"><span>Vol. IX · No. {issue.issueNumber}</span><strong>{issue.week} · {issue.season}</strong><span>{issue.date}</span></div>; }
 
@@ -32,7 +32,7 @@ export function WeeklyAwards({ issue }: { issue: Issue }) { return <section clas
 function BumpChart({ issue }: { issue: Issue }) {
   if (!issue.bumpChart) return null;
   return <section className="bump-chart section-block" aria-labelledby="bump-chart-title">
-    <div className="section-title"><span>Season Movement · Weeks 1–11</span><h2 id="bump-chart-title">Race Through the Ranks</h2></div>
+    <div className="section-title"><span>Season Movement · {issue.issueNumber === 13 ? "Weeks 1–13" : "Weeks 1–11"}</span><h2 id="bump-chart-title">Race Through the Ranks</h2></div>
     <figure>
       <Image src={issue.bumpChart.image} alt={issue.bumpChart.alt} width={1600} height={2100}/>
       <figcaption>{issue.bumpChart.caption}</figcaption>
@@ -107,7 +107,20 @@ function NoMedian({ issue }: { issue: Issue }) { if (!issue.noMedian) return nul
 
 function LuckFile({ issue }: { issue: Issue }) { if (!issue.luckFile) return null; const feature = issue.luckFile; return <section className="luck-file section-block"><div><span>Chronicle Investigation</span><h2>{feature.headline}</h2><p className="luck-deck">{feature.deck}</p><p>{feature.conclusion}</p></div><div className="table-wrap"><table><thead><tr><th>Week</th><th>Decision</th><th>Margin</th></tr></thead><tbody>{feature.rows.map((row) => <tr key={`${row.week}-${row.decision}`}><td>{row.week}</td><th>{row.decision}</th><td>{row.margin}</td></tr>)}</tbody></table></div></section>; }
 
-function BLeague({ issue }: { issue: Issue }) { if (!issue.bLeague) return null; const feature = issue.bLeague; return <section id="b-league-promotion" className="b-league section-block"><div className="b-league-banner"><span>Chestnut Farms B League · Promotion Desk</span><h2>{feature.headline}</h2><p>{feature.deck}</p></div>{feature.results && <div className="b-scoreboard"><header><span>Week 12 Mission Reports</span><strong>{feature.median && `Median ${feature.median}`}</strong></header><div className="score-grid">{feature.results.map((game) => { const awayWins = game.awayScore > game.homeScore; return <article className="matchup" key={`${game.away}-${game.home}`}><div><span className={awayWins ? "winner" : ""}>{game.away}</span><strong>{game.awayScore.toFixed(2)}</strong></div><div><span className={!awayWins ? "winner" : ""}>{game.home}</span><strong>{game.homeScore.toFixed(2)}</strong></div>{game.note && <p>{game.note}</p>}</article>; })}</div></div>}<div className="b-league-grid"><div className="table-wrap"><table><thead><tr><th>#</th><th>Club / Manager</th><th>Rec.</th><th>PF</th><th>PA</th><th>Move</th></tr></thead><tbody>{feature.standings.map((row) => <tr key={row.team}><td>{row.rank}</td><th>{row.team}<small>{row.manager}</small></th><td>{row.record}</td><td>{row.points.toFixed(2)}</td><td>{row.pointsAgainst.toFixed(2)}</td><td>{row.movement}</td></tr>)}</tbody></table></div><div className="promotion-watch">{feature.watch.map((story) => <article key={story.headline}><span>{story.label}</span><h3>{story.headline}</h3><p>{story.body}</p></article>)}</div></div></section>; }
+function BLeague({ issue }: { issue: Issue }) {
+  if (!issue.bLeague) return null;
+  const feature = issue.bLeague;
+
+  return <section id="b-league-promotion" className="b-league section-block">
+    <div className="b-league-banner"><span>Chestnut Farms B League · Promotion Desk</span><h2>{feature.headline}</h2><p>{feature.deck}</p></div>
+    {feature.results && <div className="b-scoreboard"><header><span>{issue.issueNumber === 13 ? "Week 13 Final Scores" : "Week 12 Mission Reports"}</span><strong>{feature.median && `Median ${feature.median}`}</strong></header><div className="score-grid">{feature.results.map((game) => { const awayWins = game.awayScore > game.homeScore; return <article className="matchup" key={`${game.away}-${game.home}`}><div><span className={awayWins ? "winner" : ""}>{game.away}</span><strong>{game.awayScore.toFixed(2)}</strong></div><div><span className={!awayWins ? "winner" : ""}>{game.home}</span><strong>{game.homeScore.toFixed(2)}</strong></div>{game.note && <p>{game.note}</p>}</article>; })}</div></div>}
+    {issue.issueNumber === 13 && <figure className="b-league-bump-chart">
+      <Image src="/issues/2026-week-13/b-league-bump-chart.png" alt="Chestnut Farms B League Race Through the Ranks standings movement from Week 1 through Week 13" width={1713} height={2048} unoptimized/>
+      <figcaption>B League · Official movement through Week 13</figcaption>
+    </figure>}
+    <div className="b-league-grid"><div className="table-wrap"><table><thead><tr><th>#</th><th>Club / Manager</th><th>Rec.</th><th>PF</th><th>PA</th><th>Move</th></tr></thead><tbody>{feature.standings.map((row) => <tr key={row.team}><td>{row.rank}</td><th>{row.team}<small>{row.manager}</small></th><td>{row.record}</td><td>{row.points.toFixed(2)}</td><td>{row.pointsAgainst.toFixed(2)}</td><td>{row.movement}</td></tr>)}</tbody></table></div><div className="promotion-watch">{feature.watch.map((story) => <article key={story.headline}><span>{story.label}</span><h3>{story.headline}</h3><p>{story.body}</p></article>)}</div></div>
+  </section>;
+}
 
 function PlayoffBracket({ issue }: { issue: Issue }) {
   if (!issue.playoffBracket) return null;
@@ -124,6 +137,27 @@ function PlayoffBracket({ issue }: { issue: Issue }) {
 }
 
 function StockMarket({ issue }: { issue: Issue }) { if (!issue.stockMarket) return null; const gta = issue.issueNumber === 12; return <section className="stock-market section-block"><div className="section-title"><span>{gta ? "Street Reputation" : "Closing Bell"}</span><h2>{gta ? "Respect Gained / Lost" : "Stock Up / Stock Down"}</h2></div><div className="stock-grid"><div><h3>▲ {gta ? "Respect Gained" : "Stock Up"}</h3>{issue.stockMarket.up.map((entry) => <article key={entry.team}><strong>{entry.team}</strong><span>{entry.detail}</span></article>)}</div><div><h3>▼ {gta ? "Respect Lost" : "Stock Down"}</h3>{issue.stockMarket.down.map((entry) => <article key={entry.team}><strong>{entry.team}</strong><span>{entry.detail}</span></article>)}</div></div></section>; }
+
+function PlayoffRace({ issue }: { issue: Issue }) {
+  if (!issue.playoffRace) return null;
+  const race = issue.playoffRace;
+  return <section className="family-race section-block">
+    <header><span>A League · Final Sunday</span><h2>Who Gets a Seat?</h2><p>Start with the teal card for the team, then read downward. Every line joined by <b>AND</b> must happen; <b>OR</b> marks an alternate route.</p></header>
+    <div className="made-row"><strong>Already seated</strong>{race.locked.map((team) => <span key={team}>✓ {team}</span>)}<em>WHACKED · {race.eliminated}</em></div>
+    <div className="path-grid">{race.contenders.map((team) => <article key={team.team}><div className="path-rank"><b>{team.seed}</b><span>Current seed</span></div><header><h3>{team.team}</h3><p>{team.manager} · {team.record}</p></header><ul>{team.path.map((step) => <li key={step}>{step}</li>)}</ul></article>)}</div>
+  </section>;
+}
+
+function BLeagueRace({ issue }: { issue: Issue }) {
+  if (!issue.bLeagueRace) return null;
+  const race = issue.bLeagueRace;
+  return <section className="last-chair section-block">
+    <div className="last-chair-mast"><span>Chestnut Farms B League</span><h2>{race.headline}</h2><p>{race.deck}</p></div>
+    <p className="last-chair-intro">{race.intro}</p>
+    <div className="b-clinched"><strong>Seven made teams</strong>{race.clinched.map((team) => <span key={team}>✓ {team}</span>)}</div>
+    <div className="chair-grid">{race.contenders.map((team) => <article key={team.team}><span>No. {team.seed}</span><h3>{team.manager}</h3><h4>{team.team} · {team.record}</h4><b>{team.label}</b><ul>{team.path.map((step) => <li key={step}>{step}</li>)}</ul></article>)}</div>
+  </section>;
+}
 
 function TrafficJam({ issue }: { issue: Issue }) { if (!issue.trafficJam) return null; const feature = issue.trafficJam; return <section className="traffic-jam section-block"><div className="section-title"><span>Standings Analysis</span><h2>The Great {issue.week} Traffic Jam</h2></div><p className="section-intro">{feature.intro}</p><div className="traffic-stats">{feature.stats.map((stat) => <article key={stat.label}><strong>{stat.value}</strong><span>{stat.label}</span></article>)}</div><div className="traffic-copy">{feature.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div></section>; }
 
@@ -166,7 +200,7 @@ export function NewspaperIssue({ issue }: { issue: Issue }) {
                 ? { title: "Week 2: The New Order Gets Tested", body: "Five clubs are perfect, four promoted managers have announced themselves, and the reigning champion already has a loss. The next issue follows every response." }
                 : { title: "Week 6: Nobody Is Safe", body: "Two leaders sit at 7–3, six clubs are tied at 4–6 and the defending champion has yet to win a head-to-head game. The uprising has turned into a race." });
 
-  return <main id="main-content" className={`paper ${issue.issueNumber === 12 ? "gta-issue" : ""}`}>
+  return <main id="main-content" className={`paper ${issue.issueNumber === 12 ? "gta-issue" : ""} ${issue.issueNumber === 13 ? "sopranos-issue" : ""}`}>
     <IssueHeader issue={issue}/>
     <PlayoffCountdown/>
     <header className="front-page-head"><p>{issue.kicker}</p><h1>{issue.headline}</h1><h2>{issue.deck}</h2></header>
@@ -175,11 +209,20 @@ export function NewspaperIssue({ issue }: { issue: Issue }) {
       {issue.heroOverlay && <><div className="hero-marquee">{issue.heroOverlay.eyebrow}</div><div className="hero-score"><strong>{issue.heroOverlay.score}</strong><b>{issue.heroOverlay.subline}</b></div></>}
       <figcaption>{issue.caption}</figcaption>
     </figure>
-    <div className="front-grid"><article className="lead-copy"><p className="byline">By The Chronicle Sports Desk</p>{issue.lead.map((p, i) => <p className={i === 0 ? "dropcap" : ""} key={p}>{p}</p>)}<blockquote>“{issue.quote}”<cite>— {issue.quoteBy}</cite></blockquote></article><aside className="briefs"><h2>{issue.issueNumber === 12 ? "Police Scanner" : "News Briefs"}</h2>{issue.briefs.map((brief) => <article key={brief.headline}><h3>{brief.headline}</h3><p>{brief.body}</p></article>)}</aside></div>
+    <div className="front-grid"><article className="lead-copy"><p className="byline">By The Chronicle Sports Desk</p>{issue.lead.map((p, i) => <p className={i === 0 ? "dropcap" : ""} key={p}>{p}</p>)}<blockquote>“{issue.quote}”<cite>— {issue.quoteBy}</cite></blockquote></article><aside className="briefs"><h2>{issue.issueNumber === 12 ? "Police Scanner" : issue.issueNumber === 13 ? "The Family Ledger" : "News Briefs"}</h2>{issue.briefs.map((brief) => <article key={brief.headline}><h3>{brief.headline}</h3><p>{brief.body}</p></article>)}</aside></div>
+    {issue.issueNumber !== 13 && <><PlayoffRace issue={issue}/><BLeagueRace issue={issue}/></>}
+    {issue.issueNumber === 13 ? <>
+      <PlayoffRace issue={issue}/>
+      <Scoreboard issue={issue}/>
+      <section className="story-section section-block"><div className="section-title"><span>Every Game, Examined</span><h2>Complete Matchup Autopsies</h2></div><div className="story-grid">{issue.stories.map((story) => <article key={story.headline}><span>{story.section}</span><h3>{story.headline}</h3><p>{story.body}</p></article>)}</div></section>
+      {issue.awards.length > 0 && <WeeklyAwards issue={issue}/>}<StandingsTable issue={issue}/><NoMedian issue={issue}/><BumpChart issue={issue}/>
+      <BLeagueRace issue={issue}/><BLeague issue={issue}/>
+    </> : <>
     {issue.issueNumber === 12 && <PhotoFeature issue={issue}/>} 
     <Spotlight issue={issue}/><LuckFile issue={issue}/><Scoreboard issue={issue}/>
     <section className="story-section section-block"><div className="section-title"><span>Every Game, Examined</span><h2>{issue.issueNumber === 12 ? "Mission Reports" : "Complete Matchup Autopsies"}</h2></div><div className="story-grid">{issue.stories.map((story) => <article key={story.headline}><span>{story.section}</span><h3>{story.headline}</h3><p>{story.body}</p></article>)}</div></section>
     <CommissionerReview issue={issue}/><PerformanceDesk issue={issue}/><ManagerEfficiency issue={issue}/><PositionLeaders issue={issue}/>{issue.awards.length > 0 && <WeeklyAwards issue={issue}/>}<BumpChart issue={issue}/><div className="analysis-grid"><StandingsTable issue={issue}/><PowerRankings issue={issue}/></div><PlayoffBracket issue={issue}/>{issue.issueNumber === 12 && <section className="embedded-roadmap section-block"><PlayoffRoadmap embedded/></section>}<TrafficJam issue={issue}/><PanicMeter issue={issue}/><NoMedian issue={issue}/>{issue.issueNumber !== 12 && <PhotoFeature issue={issue}/>}<NewsDesk issue={issue}/><NFLFeature issue={issue}/><InjuryReport issue={issue}/><BLeague issue={issue}/><StockMarket issue={issue}/>{issue.history.length > 0 && <HistoryLedger issue={issue}/>} 
+    </>}
     {issue.nextWeekTeaser && <section className="week-teaser section-block"><span>{issue.nextWeekTeaser.kicker}</span><h2>{issue.nextWeekTeaser.headline}</h2><p>{issue.nextWeekTeaser.body}</p></section>}
     <section className="next-week"><span>Next Mission · Coming Sunday</span><h2>{upcoming.title}</h2><p>{upcoming.body}</p>{upcoming.matchups && <div className="next-matchups">{upcoming.matchups.map((game) => <article key={`${game.away}-${game.home}`}><strong>{game.away}</strong><b>vs.</b><strong>{game.home}</strong>{game.note && <small>{game.note}</small>}</article>)}</div>}</section>
     <nav className="issue-nav" aria-label="Issue navigation">{issues[issues.findIndex((entry) => entry.slug === issue.slug) + 1] ? <Link href={`/issues/${issues[issues.findIndex((entry) => entry.slug === issue.slug) + 1].slug}`}>← Previous issue</Link> : <span>← Previous issue</span>}<Link href="/archive">View the archive</Link>{issues[issues.findIndex((entry) => entry.slug === issue.slug) - 1] ? <Link href={`/issues/${issues[issues.findIndex((entry) => entry.slug === issue.slug) - 1].slug}`}>Next issue →</Link> : <span>Next issue →</span>}</nav>

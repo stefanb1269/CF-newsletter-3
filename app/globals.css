@@ -116,6 +116,9 @@ tbody th { font-weight:800; }
 .b-league-banner { padding:28px 5%; color:var(--cream); background:#151b2a; text-align:center; }
 .b-league-banner h2 { margin:9px 0; font:900 clamp(2.2rem,6vw,5rem)/.88 Impact,Arial,sans-serif; text-transform:uppercase; }
 .b-league-banner p { max-width:780px; margin:auto; font-size:1.1rem; font-style:italic; }
+.b-league-bump-chart { margin:0; padding:28px; background:#090f14; text-align:center; }
+.b-league-bump-chart img { display:block; width:100%; height:auto; margin:0 auto; border:1px solid #7b5a25; box-shadow:0 18px 42px rgb(0 0 0 / 35%); }
+.b-league-bump-chart figcaption { margin-top:10px; color:#d8bf8a; font:italic 13px/1.45 Georgia,serif; }
 .b-league-grid { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(260px,.55fr); gap:28px; padding:24px; }
 .b-league table th small { display:block; margin-top:4px; color:#6d675c; font-weight:400; }
 .promotion-watch { border-top:5px solid var(--orange); }
@@ -720,4 +723,79 @@ tbody th { font-weight:800; }
   .live-bracket { grid-template-columns:1fr; min-height:0; padding:20px 14px; }.bracket-final-column { order:4; }.predictor-field-strip { grid-template-columns:repeat(4,1fr); }
   .predictor-focus-panel { grid-template-columns:1fr; }.bubble-watch { border-left:0; border-top:1px solid #3d2c56; }
   .predictor-note { grid-template-columns:1fr; }.standings-head,.predictor-standings>button { grid-template-columns:28px 30px minmax(100px,1fr) 58px; }.standings-head span:nth-child(4),.predictor-standings>button>i { display:none; }
+}
+
+/* Week 13 · Sopranos playoff edition */
+.sopranos-issue { --oxblood:#650c13; --wine:#8d151d; --cream:#ead8b7; --ink:#090b0c; --green:#214b3d; background:#0a0d0e; color:#ead8b7; border-color:#650c13; }
+.sopranos-issue .issue-meta { color:#ead8b7; background:#090b0c; border-color:#8d151d; }
+.sopranos-issue .front-page-head { color:#ead8b7; background:linear-gradient(125deg,#090b0c 0 58%,#3c090d); border-color:#650c13; }
+.sopranos-issue .front-page-head p { color:#bc944f; }
+.sopranos-issue .front-page-head h1 { color:#f0dfbd; text-shadow:4px 4px 0 #650c13; }
+.sopranos-issue .front-page-head h2 { color:#c9aa73; font-style:italic; }
+.sopranos-issue .lead-image { border:7px solid #650c13; border-top:0; background:#090b0c; }
+.sopranos-issue .lead-image img { width:100%; height:auto; display:block; }
+.sopranos-issue .lead-image figcaption { color:#ead8b7; background:#090b0c; border-top:1px solid #8d151d; }
+.sopranos-issue .lead-copy { color:#ead8b7; }
+.sopranos-issue .lead-copy .byline { color:#b58c4c; }
+.sopranos-issue .lead-copy blockquote { color:#ead8b7; border-color:#8d151d; }
+.sopranos-issue .briefs { color:#ead8b7; background:#efe2c8; border:4px solid #650c13; }
+.sopranos-issue .briefs h2,.sopranos-issue .briefs h3 { color:#120d0d; }
+.sopranos-issue .briefs p { color:#2b2020; }
+.sopranos-issue .briefs>h2,.sopranos-issue .briefs article { border-color:#a77b57; }
+.sopranos-issue .section-title { border-color:#8d151d; }
+.sopranos-issue .section-title span { color:#bc944f; }
+.sopranos-issue .section-title h2 { color:#ead8b7; }
+
+.family-race { padding:clamp(25px,4vw,48px); background:#efe2c8; border:6px solid #650c13; color:#120d0d; }
+.family-race>header { display:grid; grid-template-columns:1fr 2fr; gap:8px 28px; align-items:end; margin-bottom:20px; }
+.family-race>header span { color:#8d151d; font:900 .72rem/1 Arial,sans-serif; letter-spacing:.16em; text-transform:uppercase; }
+.family-race>header h2 { grid-row:2; margin:0; font:900 clamp(2.4rem,6vw,5.6rem)/.86 Georgia,serif; text-transform:uppercase; letter-spacing:-.05em; }
+.family-race>header p { grid-row:1/3; grid-column:2; margin:0; padding-left:22px; border-left:1px solid #a77b57; font-size:.96rem; }
+.made-row { display:flex; flex-wrap:wrap; gap:7px; align-items:center; padding:12px; color:#ead8b7; background:#090b0c; }
+.made-row strong { color:#c9aa73; margin-right:4px; text-transform:uppercase; }
+.made-row span { padding:7px 9px; background:#214b3d; font:800 .68rem/1 Arial,sans-serif; }
+.made-row em { margin-left:auto; padding:7px 9px; color:#fff; background:#650c13; font:900 .68rem/1 Arial,sans-serif; font-style:normal; }
+.path-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:12px; }
+.path-grid article { display:grid; grid-template-columns:auto 1fr; overflow:hidden; background:#fffaf0; border:1px solid #a77b57; box-shadow:4px 4px 0 #c7ad7f; }
+.path-rank { grid-row:1/3; display:grid; place-content:center; min-width:64px; padding:10px; color:#ead8b7; background:#650c13; text-align:center; }
+.path-rank b { font:900 2rem/1 Arial,sans-serif; }
+.path-rank span { margin-top:4px; font:800 .52rem/1 Arial,sans-serif; text-transform:uppercase; }
+.path-grid article>header { padding:11px 11px 7px; }
+.path-grid h3 { margin:0; color:#120d0d; font:900 1rem/1.05 Arial,sans-serif; }
+.path-grid header p { margin:4px 0 0; color:#68504a; font:700 .68rem/1 Arial,sans-serif; }
+.path-grid ul,.chair-grid ul { grid-column:2; margin:0; padding:0 12px 12px; list-style:none; }
+.path-grid li,.chair-grid li { position:relative; margin:5px 0; padding-left:13px; font:800 .68rem/1.25 Arial,sans-serif; }
+.path-grid li:before,.chair-grid li:before { content:""; position:absolute; left:0; top:.35em; width:6px; height:6px; border-radius:50%; background:#8d151d; }
+
+.last-chair { padding:clamp(25px,4vw,48px); color:#ead8b7; background:radial-gradient(circle at 50% 26%,#543019 0,transparent 25%),linear-gradient(145deg,#070909,#170c0d 62%,#650c13); border:6px solid #a77b57; }
+.last-chair-mast { text-align:center; border-bottom:1px solid #8d6c49; padding-bottom:18px; }
+.last-chair-mast span { color:#bc944f; font:900 .72rem/1 Arial,sans-serif; letter-spacing:.18em; text-transform:uppercase; }
+.last-chair-mast h2 { margin:5px 0 2px; color:#ead8b7; font:900 clamp(3.3rem,8vw,7rem)/.82 Georgia,serif; letter-spacing:-.06em; text-transform:uppercase; }
+.last-chair-mast p { margin:10px 0 0; color:#c9aa73; font:italic 700 1.2rem/1 Georgia,serif; }
+.last-chair-intro { max-width:760px; margin:22px auto; text-align:center; font-size:1.02rem; }
+.b-clinched { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:10px; color:#120d0d; background:#ead8b7; }
+.b-clinched strong { width:100%; color:#650c13; font:900 .65rem/1 Arial,sans-serif; letter-spacing:.14em; text-align:center; text-transform:uppercase; }
+.b-clinched span { padding:5px 7px; background:#fff9e9; font:800 .6rem/1 Arial,sans-serif; }
+.chair-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:16px; }
+.chair-grid article { position:relative; padding:18px; color:#1a1110; background:#ead8b7; border-top:7px solid #650c13; }
+.chair-grid article>span { color:#8d151d; font:900 .62rem/1 Arial,sans-serif; letter-spacing:.12em; text-transform:uppercase; }
+.chair-grid h3 { margin:6px 0 2px; color:#0b0b0b; font:900 1.6rem/.95 Georgia,serif; }
+.chair-grid h4 { margin:0 0 10px; color:#654f42; font:800 .72rem/1.2 Arial,sans-serif; }
+.chair-grid article>b { display:inline-block; padding:6px 8px; color:#ead8b7; background:#214b3d; font:900 .62rem/1 Arial,sans-serif; text-transform:uppercase; }
+.chair-grid ul { grid-column:auto; padding:5px 0 0; }
+.chair-grid li { font-size:.72rem; }
+.sopranos-issue .bump-chart { background:#090b0c; }
+.sopranos-issue .bump-chart figure { border-color:#650c13; }
+.sopranos-issue .bump-chart figcaption { color:#c9aa73; }
+.sopranos-issue .next-week { color:#ead8b7; background:#650c13; border-color:#a77b57; }
+
+@media (max-width:900px) {
+  .path-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .chair-grid { grid-template-columns:1fr; }
+}
+@media (max-width:620px) {
+  .family-race>header { grid-template-columns:1fr; }
+  .family-race>header p { grid-row:auto; grid-column:auto; padding:10px 0 0; border-left:0; border-top:1px solid #a77b57; }
+  .path-grid { grid-template-columns:1fr; }
+  .made-row em { width:100%; margin-left:0; text-align:center; }
 }
