@@ -803,3 +803,32 @@ tbody th { font-weight:800; }
   .path-grid { grid-template-columns:1fr; }
   .made-row em { width:100%; margin-left:0; text-align:center; }
 }
+
+.league-navigation {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px;
+  background: #191a1c;
+  border-block: 1px solid #8d6c32;
+}
+
+.league-navigation a {
+  display: block;
+  padding: 10px 20px;
+  border: 1px solid #d6ab55;
+  color: #ffe4a6;
+  font: 700 0.85rem/1.25 Arial, sans-serif;
+  text-decoration: none;
+}
+
+.league-navigation a:hover,
+.league-navigation a[aria-current="page"] {
+  background: #f2bc5b;
+  color: #191a1c;
+}
+
+.league-navigation a:focus-visible {
+  outline: 2px solid #fff2d3;
+  outline-offset: 2px;
+}

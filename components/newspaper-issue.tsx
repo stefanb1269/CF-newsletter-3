@@ -107,12 +107,12 @@ function NoMedian({ issue }: { issue: Issue }) { if (!issue.noMedian) return nul
 
 function LuckFile({ issue }: { issue: Issue }) { if (!issue.luckFile) return null; const feature = issue.luckFile; return <section className="luck-file section-block"><div><span>Chronicle Investigation</span><h2>{feature.headline}</h2><p className="luck-deck">{feature.deck}</p><p>{feature.conclusion}</p></div><div className="table-wrap"><table><thead><tr><th>Week</th><th>Decision</th><th>Margin</th></tr></thead><tbody>{feature.rows.map((row) => <tr key={`${row.week}-${row.decision}`}><td>{row.week}</td><th>{row.decision}</th><td>{row.margin}</td></tr>)}</tbody></table></div></section>; }
 
-function BLeague({ issue }: { issue: Issue }) {
+function BLeague({ issue, showBanner = true }: { issue: Issue; showBanner?: boolean }) {
   if (!issue.bLeague) return null;
   const feature = issue.bLeague;
 
   return <section id="b-league-promotion" className="b-league section-block">
-    <div className="b-league-banner"><span>Chestnut Farms B League · Promotion Desk</span><h2>{feature.headline}</h2><p>{feature.deck}</p></div>
+    {showBanner && <div className="b-league-banner"><span>Chestnut Farms B League · Promotion Desk</span><h2>{feature.headline}</h2><p>{feature.deck}</p></div>}
     {feature.results && <div className="b-scoreboard"><header><span>{issue.issueNumber === 13 ? "Week 13 Final Scores" : "Week 12 Mission Reports"}</span><strong>{feature.median && `Median ${feature.median}`}</strong></header><div className="score-grid">{feature.results.map((game) => { const awayWins = game.awayScore > game.homeScore; return <article className="matchup" key={`${game.away}-${game.home}`}><div><span className={awayWins ? "winner" : ""}>{game.away}</span><strong>{game.awayScore.toFixed(2)}</strong></div><div><span className={!awayWins ? "winner" : ""}>{game.home}</span><strong>{game.homeScore.toFixed(2)}</strong></div>{game.note && <p>{game.note}</p>}</article>; })}</div></div>}
     {issue.issueNumber === 13 && <figure className="b-league-bump-chart">
       <Image src="/issues/2026-week-13/b-league-bump-chart.png" alt="Chestnut Farms B League Race Through the Ranks standings movement from Week 1 through Week 13" width={1713} height={2048} unoptimized/>
@@ -183,6 +183,43 @@ function NFLFeature({ issue }: { issue: Issue }) {
   </section>;
 }
 
+function isLegacyEdition(issue: Issue) {
+  return issue.season < 2026 || (issue.season === 2026 && issue.issueNumber < 14);
+}
+
+export function hasSeparateLeaguePages(issue: Issue) {
+  return !isLegacyEdition(issue) && Boolean(issue.bLeague);
+}
+
+function LeagueNavigation({ issue, active }: { issue: Issue; active: "a" | "b" }) {
+  const issuePath = `/issues/${issue.slug}`;
+  return (
+    <nav className="league-navigation" aria-label="Leagues in this issue">
+      <Link href={issuePath} aria-current={active === "a" ? "page" : undefined}>A League</Link>
+      <Link href={`${issuePath}/b-league`} aria-current={active === "b" ? "page" : undefined}>B League</Link>
+    </nav>
+  );
+}
+
+export function BLeagueIssue({ issue }: { issue: Issue }) {
+  return (
+    <main id="main-content" className="paper">
+      <IssueHeader issue={issue} />
+      <LeagueNavigation issue={issue} active="b" />
+      <header className="front-page-head">
+        <p>{issue.week} · B League</p>
+        <h1>{issue.bLeague?.headline}</h1>
+        <h2>{issue.bLeague?.deck}</h2>
+      </header>
+      <BLeagueRace issue={issue} />
+      <BLeague issue={issue} showBanner={false} />
+      <nav className="issue-nav" aria-label="Issue navigation">
+        <Link href="/archive">View the archive</Link>
+      </nav>
+    </main>
+  );
+}
+
 export function NewspaperIssue({ issue }: { issue: Issue }) {
   const upcoming = issue.comingSunday ?? (issue.issueNumber === 9
     ? { title: "Week 10: First Place Goes Head-to-Head", body: "Stefan and Darren finally meet with the top of the standings directly at stake. The next issue follows the collision and every playoff ripple behind it." }
@@ -202,7 +239,8 @@ export function NewspaperIssue({ issue }: { issue: Issue }) {
 
   return <main id="main-content" className={`paper ${issue.issueNumber === 12 ? "gta-issue" : ""} ${issue.issueNumber === 13 ? "sopranos-issue" : ""}`}>
     <IssueHeader issue={issue}/>
-    <PlayoffCountdown/>
+    {isLegacyEdition(issue) && <PlayoffCountdown />}
+    {hasSeparateLeaguePages(issue) && <LeagueNavigation issue={issue} active="a" />}
     <header className="front-page-head"><p>{issue.kicker}</p><h1>{issue.headline}</h1><h2>{issue.deck}</h2></header>
     <figure className={`lead-image ${issue.heroOverlay ? "has-overlay" : ""}`}>
       <Image src={issue.hero} alt={issue.heroAlt} width={issue.issueNumber === 12 ? 1000 : 1536} height={issue.issueNumber === 12 ? 1250 : 1024} priority/>
@@ -210,7 +248,7 @@ export function NewspaperIssue({ issue }: { issue: Issue }) {
       <figcaption>{issue.caption}</figcaption>
     </figure>
     <div className="front-grid"><article className="lead-copy"><p className="byline">By The Chronicle Sports Desk</p>{issue.lead.map((p, i) => <p className={i === 0 ? "dropcap" : ""} key={p}>{p}</p>)}<blockquote>“{issue.quote}”<cite>— {issue.quoteBy}</cite></blockquote></article><aside className="briefs"><h2>{issue.issueNumber === 12 ? "Police Scanner" : issue.issueNumber === 13 ? "The Family Ledger" : "News Briefs"}</h2>{issue.briefs.map((brief) => <article key={brief.headline}><h3>{brief.headline}</h3><p>{brief.body}</p></article>)}</aside></div>
-    {issue.issueNumber !== 13 && <><PlayoffRace issue={issue}/><BLeagueRace issue={issue}/></>}
+    {issue.issueNumber !== 13 && <><PlayoffRace issue={issue}/>{!hasSeparateLeaguePages(issue) && <BLeagueRace issue={issue}/>}</>}
     {issue.issueNumber === 13 ? <>
       <PlayoffRace issue={issue}/>
       <Scoreboard issue={issue}/>
@@ -221,7 +259,7 @@ export function NewspaperIssue({ issue }: { issue: Issue }) {
     {issue.issueNumber === 12 && <PhotoFeature issue={issue}/>} 
     <Spotlight issue={issue}/><LuckFile issue={issue}/><Scoreboard issue={issue}/>
     <section className="story-section section-block"><div className="section-title"><span>Every Game, Examined</span><h2>{issue.issueNumber === 12 ? "Mission Reports" : "Complete Matchup Autopsies"}</h2></div><div className="story-grid">{issue.stories.map((story) => <article key={story.headline}><span>{story.section}</span><h3>{story.headline}</h3><p>{story.body}</p></article>)}</div></section>
-    <CommissionerReview issue={issue}/><PerformanceDesk issue={issue}/><ManagerEfficiency issue={issue}/><PositionLeaders issue={issue}/>{issue.awards.length > 0 && <WeeklyAwards issue={issue}/>}<BumpChart issue={issue}/><div className="analysis-grid"><StandingsTable issue={issue}/><PowerRankings issue={issue}/></div><PlayoffBracket issue={issue}/>{issue.issueNumber === 12 && <section className="embedded-roadmap section-block"><PlayoffRoadmap embedded/></section>}<TrafficJam issue={issue}/><PanicMeter issue={issue}/><NoMedian issue={issue}/>{issue.issueNumber !== 12 && <PhotoFeature issue={issue}/>}<NewsDesk issue={issue}/><NFLFeature issue={issue}/><InjuryReport issue={issue}/><BLeague issue={issue}/><StockMarket issue={issue}/>{issue.history.length > 0 && <HistoryLedger issue={issue}/>} 
+    <CommissionerReview issue={issue}/><PerformanceDesk issue={issue}/><ManagerEfficiency issue={issue}/><PositionLeaders issue={issue}/>{issue.awards.length > 0 && <WeeklyAwards issue={issue}/>}<BumpChart issue={issue}/><div className="analysis-grid"><StandingsTable issue={issue}/><PowerRankings issue={issue}/></div><PlayoffBracket issue={issue}/>{issue.issueNumber === 12 && <section className="embedded-roadmap section-block"><PlayoffRoadmap embedded/></section>}<TrafficJam issue={issue}/><PanicMeter issue={issue}/><NoMedian issue={issue}/>{issue.issueNumber !== 12 && <PhotoFeature issue={issue}/>}<NewsDesk issue={issue}/><NFLFeature issue={issue}/><InjuryReport issue={issue}/>{!hasSeparateLeaguePages(issue) && <BLeague issue={issue}/>}<StockMarket issue={issue}/>{issue.history.length > 0 && <HistoryLedger issue={issue}/>}
     </>}
     {issue.nextWeekTeaser && <section className="week-teaser section-block"><span>{issue.nextWeekTeaser.kicker}</span><h2>{issue.nextWeekTeaser.headline}</h2><p>{issue.nextWeekTeaser.body}</p></section>}
     <section className="next-week"><span>Next Mission · Coming Sunday</span><h2>{upcoming.title}</h2><p>{upcoming.body}</p>{upcoming.matchups && <div className="next-matchups">{upcoming.matchups.map((game) => <article key={`${game.away}-${game.home}`}><strong>{game.away}</strong><b>vs.</b><strong>{game.home}</strong>{game.note && <small>{game.note}</small>}</article>)}</div>}</section>
